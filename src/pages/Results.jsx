@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { CheckCircle, AlertTriangle, FileText, ArrowLeft, Loader2 } from 'lucide-react';
@@ -9,6 +9,7 @@ const Results = () => {
   const [loading, setLoading] = useState(true);
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
+  const fetchedRef = useRef(false);
 
   useEffect(() => {
     // If someone visits /results without submitting the form
@@ -17,12 +18,21 @@ const Results = () => {
       return;
     }
 
+    if (fetchedRef.current) return;
+    fetchedRef.current = true;
+
     const fetchDiagnosis = async () => {
       try {
+        const token = localStorage.getItem('token');
+        if (!token) {
+          throw new Error('You must be logged in to save and view diagnosis results. Please login and try again.');
+        }
+
         const response = await fetch('http://localhost:8000/api/diagnose', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
           },
           body: JSON.stringify({
             input_text: location.state.symptoms,
@@ -83,6 +93,17 @@ const Results = () => {
           <CheckCircle size={24} color="var(--color-secondary)" />
           Diagnosis Results
         </h3>
+        
+        {results.spell_corrections && Object.keys(results.spell_corrections).length > 0 && (
+          <div style={{ marginBottom: '2rem', padding: '1rem', background: 'rgba(234, 179, 8, 0.1)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(234, 179, 8, 0.2)' }}>
+            <h4 style={{ fontSize: '1rem', color: '#eab308', marginBottom: '0.5rem' }}>Auto-Corrected Terms:</h4>
+            <ul style={{ margin: 0, paddingLeft: '1.5rem', fontSize: '0.9rem', color: 'var(--color-text-muted)' }}>
+              {Object.entries(results.spell_corrections).map(([original, corrected]) => (
+                <li key={original}><em>"{original}"</em> was understood as <strong>{corrected.replace('_', ' ')}</strong></li>
+              ))}
+            </ul>
+          </div>
+        )}
         
         <div style={{ marginBottom: '2rem', padding: '1.5rem', background: 'rgba(16, 185, 129, 0.1)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
           <div style={{ fontSize: '1rem', color: 'var(--color-text-muted)', marginBottom: '0.5rem' }}>Predicted Condition</div>
