@@ -419,20 +419,7 @@ const AdminDashboard = () => {
 
       {activeTab === 'datasets' && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card glass">
-          <h3 style={{ fontSize: '1.25rem', marginBottom: '1.5rem' }}>Dataset Validation & Import</h3>
-
-          <div style={{ border: '2px dashed var(--color-border)', padding: '3rem', textAlign: 'center', borderRadius: 'var(--radius-lg)', position: 'relative' }}>
-            <Upload size={48} color="var(--color-text-muted)" style={{ margin: '0 auto 1rem' }} />
-            <p style={{ marginBottom: '1rem', color: 'var(--color-text-muted)' }}>Upload a new CSV dataset for ML training</p>
-
-            <label className="btn btn-secondary" style={{ cursor: 'pointer', display: 'inline-block' }}>
-              Browse Files
-              <input type="file" accept=".csv" onChange={handleFileUpload} style={{ display: 'none' }} disabled={loading || training} />
-            </label>
-            {loading && <div style={{ marginTop: '1rem', color: 'var(--color-primary)' }}>Uploading...</div>}
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2.5rem', marginBottom: '1rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
             <h4 style={{ fontSize: '1.1rem', margin: 0 }}>Active Datasets</h4>
             <button onClick={handleTrainModel} disabled={training || datasets.length === 0} className="btn btn-primary">
               {training ? 'Training Model...' : 'Retrain Random Forest Model'}
@@ -469,6 +456,19 @@ const AdminDashboard = () => {
             </tbody>
           </table>
           )}
+
+          <h3 style={{ fontSize: '1.25rem', margin: '2.5rem 0 1.5rem' }}>Dataset Validation & Import</h3>
+
+          <div style={{ border: '2px dashed var(--color-border)', padding: '3rem', textAlign: 'center', borderRadius: 'var(--radius-lg)', position: 'relative' }}>
+            <Upload size={48} color="var(--color-text-muted)" style={{ margin: '0 auto 1rem' }} />
+            <p style={{ marginBottom: '1rem', color: 'var(--color-text-muted)' }}>Upload a new CSV dataset for ML training</p>
+
+            <label className="btn btn-secondary" style={{ cursor: 'pointer', display: 'inline-block' }}>
+              Browse Files
+              <input type="file" accept=".csv" onChange={handleFileUpload} style={{ display: 'none' }} disabled={loading || training} />
+            </label>
+            {loading && <div style={{ marginTop: '1rem', color: 'var(--color-primary)' }}>Uploading...</div>}
+          </div>
         </motion.div>
       )}
 
